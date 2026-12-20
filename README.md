@@ -1,0 +1,106 @@
+# Operations research in Python: a worked linear program
+
+A factory makes two products. Product X earns **40** per unit, product Y earns **30**. Each unit of X takes 2 hours on the machine and 1 hour of labour; each unit of Y takes 1 hour on the machine and 2 hours of labour. There are **100 machine hours** and **80 labour hours** available.
+
+How many of each should the factory make?
+
+This repository solves exactly that with [PuLP](https://github.com/coin-or/pulp), shows the model as mathematics and as code, and prints the answer.
+
+## The model
+
+Decision variables:
+
+- `X` = units of product X to produce
+- `Y` = units of product Y to produce
+
+Objective, the profit to maximise:
+
+```
+maximise   40X + 30Y
+```
+
+Constraints:
+
+```
+2X +  Y  <=  100     machine hours
+ X + 2Y  <=   80     labour hours
+ X, Y    >=    0     no negative production
+```
+
+## The answer
+
+`X = 40`, `Y = 20`, profit `2200`.
+
+Both constraints are tight at that point: 40 units of X and 20 of Y use exactly 100 machine hours (2·40 + 20) and exactly 80 labour hours (40 + 2·20). So the factory has no idle capacity and no obvious way to make one more unit of either product, which is what "binding constraint" means.
+
+You can check the arithmetic by hand: solve the two constraint equations as a system, `2X + Y = 100` and `X + 2Y = 80`, and you get `X = 40`, `Y = 20`.
+
+## Run it
+
+```bash
+python -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+python solve.py
+```
+
+The output, as printed by the script:
+
+```
+Model: continuous linear program
+Status: Optimal
+
+X = 40 units
+Y = 20 units
+Profit = 2200
+
+Constraint usage:
+  machine_hours: 100 of 100 (binding)
+  labour_hours: 80 of 80 (binding)
+```
+
+## The same problem with integer variables
+
+Real products are usually whole units, so the same model can be solved as an integer program. One flag changes the variable type from continuous to integer:
+
+```bash
+python solve.py --integer
+```
+
+```
+Model: integer linear program
+Status: Optimal
+
+X = 40 units
+Y = 20 units
+Profit = 2200
+
+Constraint usage:
+  machine_hours: 100 of 100 (binding)
+  labour_hours: 80 of 80 (binding)
+```
+
+The answer is the same here, and that is not a coincidence: the continuous optimum already landed on whole numbers. When it does not, the integer optimum is the best whole-unit plan and can be slightly worse than the fractional one, because it cannot sit on the vertex between the constraints. That is the whole reason integer and mixed-integer programming exist as a separate tool from linear programming: the fractional answer is a bound, and the integer answer is the one a factory can actually run.
+
+## What is in the repository
+
+```
+solve.py            the model and the solver call, with a --integer flag
+requirements.txt    PuLP, pinned
+```
+
+`solve.py` is deliberately short. `build()` returns the problem, and the model is written the way it reads in maths, one line per constraint, with a name on each so the output can say which constraint is binding.
+
+## Why this exists
+
+A short post comparing operations research with AI used this example: the model does not learn anything from data, it states the objective and the limits, and the solver returns the best plan. That is the difference worth knowing. Machine learning estimates from examples; operations research optimises a stated problem exactly, and tells you which limit is costing you money.
+
+---
+
+## ملخص بالعربية
+
+هذا المستودع يحل مسألة برمجة خطية بسيطة بلغة بايثون ومكتبة PuLP: مصنع ينتج منتجين، ربح الوحدة من الأول 40 ومن الثاني 30، ويحتاج الأول ساعتين على الماكينة وساعة عمل، والثاني ساعة على الماكينة وساعتين عمل، والمتاح 100 ساعة ماكينة و80 ساعة عمل.
+
+الحل الأمثل هو **40 وحدة من المنتج الأول و20 من الثاني، بربح 2200**، وكلا القيدين مستنفد بالكامل عند هذه النقطة. ويمكن تشغيل نفس النموذج بمتغيرات صحيحة (وحدات كاملة) بإضافة `--integer`، والنتيجة نفسها هنا لأن الحل الأمثل جاء بأرقام صحيحة أصلًا.
+
+الفكرة من المثال: بحوث العمليات لا تتعلم من البيانات، بل تُعلن الهدف والقيود ويحسب الحل الأمثل بدقة، ويخبرك أي قيد هو الذي يحدّ من أرباحك.
