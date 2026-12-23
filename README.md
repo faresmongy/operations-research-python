@@ -93,6 +93,13 @@ its docstring and the same model in code below it. Run one with
 | `production_planning` | two months of demand, regular time at 10 a unit, overtime at 15, stock at 2 a unit a month: what is the cheapest plan? | 1370: 60 units on regular time in month 1, 10 of them held, then 60 regular and 10 overtime in month 2 |
 | `transport` | two warehouses and three shops, different cost per route: which pairing is cheapest overall? | 1390, and the plan is not unique - two different pairings cost the same |
 | `scheduling` | four six-hour periods, four overlapping eight-hour shifts, different staff needed per period: what is the smallest team? | 14 people, which a one-line hand proof shows is the floor |
+| `integer_programming` | a knapsack, and opening depots with a fixed cost: what changes when the answer has to be whole? | knapsack 220 against 240 relaxed; depots 350 against 300 relaxed |
+
+`integer_programming` is the one to read if you have ever seen a solver answer
+"2.67 machines". It puts the same model side by side with its LP relaxation and
+prints the gap, and it explains in plain terms why the LP answer is a bound
+rather than a plan, why whole numbers make the problem harder, and why shadow
+prices stop meaning anything.
 
 `production_planning` is the one to read first if the factory example already
 makes sense: it adds time and stock, so a unit made early can be cheaper than a

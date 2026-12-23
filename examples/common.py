@@ -51,6 +51,11 @@ class Row:
     limit: float
     slack: float
     dual: float | None
+    #: The constraint as PuLP writes it, for the ones where "used of limit" would lie.
+    expression: str = ""
+    #: False when the left side mixes signs (a fixed charge, for example), which
+    #: makes "how much of the limit is used" a misleading way to print it.
+    simple: bool = True
 
     @property
     def binding(self) -> bool:
@@ -69,6 +74,7 @@ def rows(problem: pulp.LpProblem) -> list[Row]:
     """Every constraint at the solution: usage, slack, and its dual price."""
     result = []
     for name, constraint in problem.constraints.items():
+        coefficients = [coefficient for _, coefficient in constraint.items()]
         used = sum(coefficient * variable.value() for variable, coefficient in constraint.items())
         limit = -constraint.constant
         dual = getattr(constraint, "pi", None)
@@ -80,6 +86,8 @@ def rows(problem: pulp.LpProblem) -> list[Row]:
                 limit=limit,
                 slack=limit - used,
                 dual=None if dual is None else round(float(dual), 4),
+                expression=str(constraint),
+                simple=all(coefficient >= 0 for coefficient in coefficients),
             )
         )
     return result
@@ -108,9 +116,12 @@ def print_report(
             dual = ""
             if show_duals and row.dual is not None:
                 dual = f", dual {number(row.dual)}"
-            print(
-                f"  {row.name:<26} {number(row.used):>7} {row.sense} {number(row.limit):<7}"
-                f" ({row.state}{dual})"
-            )
+            if row.simple:
+                print(
+                    f"  {row.name:<24} {number(row.used):>7} {row.sense} {number(row.limit):<7}"
+                    f" ({row.state}{dual})"
+                )
+            else:
+                print(f"  {row.name:<24} {row.expression:<40} ({row.state}{dual})")
     else:
         print("No feasible solution was found, so there are no variable values to print.")
