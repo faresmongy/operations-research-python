@@ -82,6 +82,15 @@ Constraint usage:
 
 The answer is the same here, and that is not a coincidence: the continuous optimum already landed on whole numbers. When it does not, the integer optimum is the best whole-unit plan and can be slightly worse than the fractional one, because it cannot sit on the vertex between the constraints. That is the whole reason integer and mixed-integer programming exist as a separate tool from linear programming: the fractional answer is a bound, and the integer answer is the one a factory can actually run.
 
+## Tests
+
+```bash
+pip install -r requirements-dev.txt
+python -m pytest -q
+```
+
+Five tests over the model in `solve.py`, run for both the continuous and the integer version: the optimum must be X = 40 and Y = 20 for a profit of 2200, both constraints must be fully used at that point, and `number()` must print whole values without a decimal point. The expected numbers are also worked out by hand in [The answer](#the-answer), so the test is checking the solver against arithmetic, not against itself.
+
 ## What is in the repository
 
 ```
@@ -104,3 +113,11 @@ A short post comparing operations research with AI used this example: the model 
 الحل الأمثل هو **40 وحدة من المنتج الأول و20 من الثاني، بربح 2200**، وكلا القيدين مستنفد بالكامل عند هذه النقطة. ويمكن تشغيل نفس النموذج بمتغيرات صحيحة (وحدات كاملة) بإضافة `--integer`، والنتيجة نفسها هنا لأن الحل الأمثل جاء بأرقام صحيحة أصلًا.
 
 الفكرة من المثال: بحوث العمليات لا تتعلم من البيانات، بل تُعلن الهدف والقيود ويحسب الحل الأمثل بدقة، ويخبرك أي قيد هو الذي يحدّ من أرباحك.
+
+## Licence
+
+MIT; see [LICENSE](LICENSE).
+
+## Contact
+
+Fares Mongy · [fmongy9@gmail.com](mailto:fmongy9@gmail.com) · [LinkedIn](https://www.linkedin.com/in/fares-mongy-1ba705391)
