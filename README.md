@@ -82,6 +82,22 @@ Constraint usage:
 
 The answer is the same here, and that is not a coincidence: the continuous optimum already landed on whole numbers. When it does not, the integer optimum is the best whole-unit plan and can be slightly worse than the fractional one, because it cannot sit on the vertex between the constraints. That is the whole reason integer and mixed-integer programming exist as a separate tool from linear programming: the fractional answer is a bound, and the integer answer is the one a factory can actually run.
 
+## More examples
+
+Each example is a module in `examples/`, with the model written out in maths in
+its docstring and the same model in code below it. Run one with
+`python -m examples.<name>`.
+
+| example | the question | the answer |
+| --- | --- | --- |
+| `production_planning` | two months of demand, regular time at 10 a unit, overtime at 15, stock at 2 a unit a month: what is the cheapest plan? | 1370: 60 units on regular time in month 1, 10 of them held, then 60 regular and 10 overtime in month 2 |
+| `transport` | two warehouses and three shops, different cost per route: which pairing is cheapest overall? | 1390, and the plan is not unique - two different pairings cost the same |
+| `scheduling` | four six-hour periods, four overlapping eight-hour shifts, different staff needed per period: what is the smallest team? | 14 people, which a one-line hand proof shows is the floor |
+
+`production_planning` is the one to read first if the factory example already
+makes sense: it adds time and stock, so a unit made early can be cheaper than a
+unit made late, and the solver has to weigh that against holding cost.
+
 ## Tests
 
 ```bash
@@ -95,6 +111,7 @@ Five tests over the model in `solve.py`, run for both the continuous and the int
 
 ```
 solve.py            the model and the solver call, with a --integer flag
+examples/           more worked problems, one module each
 requirements.txt    PuLP, pinned
 ```
 
