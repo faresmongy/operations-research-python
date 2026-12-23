@@ -127,7 +127,14 @@ pip install -r requirements-dev.txt
 python -m pytest -q
 ```
 
-Five tests over the model in `solve.py`, run for both the continuous and the integer version: the optimum must be X = 40 and Y = 20 for a profit of 2200, both constraints must be fully used at that point, and `number()` must print whole values without a decimal point. The expected numbers are also worked out by hand in [The answer](#the-answer), so the test is checking the solver against arithmetic, not against itself.
+The tests check every example against an optimum worked out by hand, so they are checking the solver against arithmetic rather than against itself:
+
+| file | what it checks |
+| --- | --- |
+| `tests/test_solve.py` | the README model, continuous and integer: X = 40, Y = 20, profit 2200, both constraints fully used |
+| `tests/test_examples.py` | production planning 1370, transport 1390, scheduling 14, the knapsack 240 relaxed against 220 whole, the depots 300 against 350, `Infeasible` and `Unbounded` statuses, the shadow prices 16.6667 and 6.6667, the reduced cost of -60, and the four corners of the feasible region |
+
+The numbers in the tests are derived in the module docstrings and in comments beside the assertions, not read back from a previous solver run. The plot test is skipped if matplotlib is not installed.
 
 ## What is in the repository
 
