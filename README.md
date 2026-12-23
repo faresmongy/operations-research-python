@@ -96,6 +96,12 @@ its docstring and the same model in code below it. Run one with
 | `integer_programming` | a knapsack, and opening depots with a fixed cost: what changes when the answer has to be whole? | knapsack 220 against 240 relaxed; depots 350 against 300 relaxed |
 | `infeasible` | a model that asks for 10 units of work from machines that can do 7 | status `Infeasible`, with leftover values that break the model |
 | `unbounded` | a model with no limit in the direction that improves the objective | status `Unbounded`, with values that are not a plan |
+| `sensitivity` | the factory model plus a third product: which limit costs money, how much, and over what range? | machine hour worth 16.6667 up to 160 hours, then 0; product Z has a reduced cost of -60 |
+
+`sensitivity` is the one to read after the factory example. It prints the shadow
+price of each limit, the reduced cost of a product the plan does not make, and a
+sweep that shows the price holding over a range and then dropping to zero when a
+different constraint starts to bind.
 
 `infeasible` and `unbounded` are the two ways a model has no answer, and they
 are worth reading for the output alone: both print a status and a set of numbers
