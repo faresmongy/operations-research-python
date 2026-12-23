@@ -82,6 +82,13 @@ Constraint usage:
 
 The answer is the same here, and that is not a coincidence: the continuous optimum already landed on whole numbers. When it does not, the integer optimum is the best whole-unit plan and can be slightly worse than the fractional one, because it cannot sit on the vertex between the constraints. That is the whole reason integer and mixed-integer programming exist as a separate tool from linear programming: the fractional answer is a bound, and the integer answer is the one a factory can actually run.
 
+## Documentation
+
+| document | what it answers |
+| --- | --- |
+| [`docs/formulations.md`](docs/formulations.md) | every model in the repository written out as mathematics, in one place |
+| [`docs/reading-results.md`](docs/reading-results.md) | how to read the solver's output: status, values, slack, shadow prices and their range, reduced costs, and why a fractional answer is a question |
+
 ## More examples
 
 Each example is a module in `examples/`, with the model written out in maths in
