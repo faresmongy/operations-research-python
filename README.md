@@ -27,6 +27,27 @@ Constraints:
  X, Y    >=    0     no negative production
 ```
 
+## The model in plain words
+
+Read it as a sentence before reading it as algebra:
+
+- **The objective, `maximise 40X + 30Y`**, is the money. Every unit of X sold adds
+  40, every unit of Y adds 30, and the factory wants the largest total.
+- **The first constraint, `2X + Y <= 100`**, is the machine: making one X ties
+  the machine up for two hours, one Y for one hour, and there are 100 hours in
+  the week. The `<=` says the machine can be left idle, but it cannot run longer
+  than it has.
+- **The second constraint, `X + 2Y <= 80`**, is the crew: one hour of labour per
+  X, two per Y, 80 hours available. Same reading: idle time is allowed, overtime
+  is not.
+- **`X, Y >= 0`** says the factory cannot un-make a product. A negative value
+  would be a plan to sell something it did not produce.
+
+Everything else in the output follows from those four lines: both limits are
+used to the minute at the optimum (that is what "binding" means), so the answer
+sits where the two lines cross, and the shadow prices say what one more hour of
+either would be worth.
+
 ## The answer
 
 `X = 40`, `Y = 20`, profit `2200`.
@@ -88,6 +109,7 @@ The answer is the same here, and that is not a coincidence: the continuous optim
 | --- | --- |
 | [`docs/formulations.md`](docs/formulations.md) | every model in the repository written out as mathematics, in one place |
 | [`docs/reading-results.md`](docs/reading-results.md) | how to read the solver's output: status, values, slack, shadow prices and their range, reduced costs, and why a fractional answer is a question |
+| [`docs/pulp.md`](docs/pulp.md) | what PuLP does and what the solver does, how to install it, how the code uses the API, and the gotchas |
 
 ## More examples
 
@@ -128,6 +150,30 @@ prices stop meaning anything.
 `production_planning` is the one to read first if the factory example already
 makes sense: it adds time and stock, so a unit made early can be cheaper than a
 unit made late, and the solver has to weigh that against holding cost.
+
+## Run anything in this repo
+
+```bash
+python -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -r requirements-dev.txt
+```
+
+`requirements-dev.txt` pulls in `requirements.txt` plus pytest, ruff and
+matplotlib (the last one only for the plot).
+
+| to run | command |
+| --- | --- |
+| the README example | `python solve.py` |
+| the same as whole numbers | `python solve.py --integer` |
+| any example | `python -m examples.<name>`, e.g. `python -m examples.transport` |
+| the plot | `python -m examples.feasible_region` (writes `docs/feasible_region.png`) |
+| the tests | `python -m pytest -q` |
+| the linter | `ruff check .` |
+
+Every module has a `main()`, so `python -m examples.transport` and
+`python examples/transport.py` both work. Installing PuLP and its solver is
+covered in [`docs/pulp.md`](docs/pulp.md).
 
 ## Tests
 
