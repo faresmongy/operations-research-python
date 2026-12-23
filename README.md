@@ -105,6 +105,8 @@ its docstring and the same model in code below it. Run one with
 | `unbounded` | a model with no limit in the direction that improves the objective | status `Unbounded`, with values that are not a plan |
 | `sensitivity` | the factory model plus a third product: which limit costs money, how much, and over what range? | machine hour worth 16.6667 up to 160 hours, then 0; product Z has a reduced cost of -60 |
 | `feasible_region` | the same factory model drawn: where can the plan be, and why is the answer a corner? | the shaded region, its four corners, and the optimum at (40, 20) |
+| `fractional_vs_integer` | one small model solved twice, fractions allowed and whole units only | 21 with x = 3, y = 1.5 against 20 with x = 4, y = 0, and neither rounded plan is the answer |
+| `regional_distribution` | a realistic plan: four warehouses, five shops, twenty freight lanes | 5710, with the optimality proved by duality rather than claimed by the solver |
 
 ![The feasible region of the product-mix model, with the profit line touching the optimum at (40, 20)](docs/feasible_region.png)
 

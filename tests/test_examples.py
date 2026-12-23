@@ -10,6 +10,8 @@ import pytest
 
 from examples import (
     feasible_region,
+    fractional_vs_integer,
+    regional_distribution,
     infeasible,
     integer_programming,
     production_planning,
@@ -223,3 +225,88 @@ def test_the_plot_is_written(tmp_path):
     path = feasible_region.plot(tmp_path / "region.png")
     assert path.exists()
     assert path.stat().st_size > 1000
+
+
+# --- fractional against whole numbers ---------------------------------------
+# LP: 6x + 4y = 24 and x + 2y = 6 meet at x = 3, y = 1.5, profit 21.
+# Whole numbers: x = 4, y = 0, profit 20, and neither rounded plan matches.
+
+
+def test_the_same_problem_has_two_answers():
+    answers = fractional_vs_integer.solve_both()
+    assert answers["lp"]["profit"] == pytest.approx(21)
+    assert answers["lp"]["x"] == pytest.approx(3)
+    assert answers["lp"]["y"] == pytest.approx(1.5)
+    assert answers["ip"]["profit"] == pytest.approx(20)
+    assert answers["ip"]["x"] == pytest.approx(4)
+    assert answers["ip"]["y"] == pytest.approx(0)
+
+
+def test_rounding_the_fractional_answer_does_not_give_the_whole_number_answer():
+    answers = fractional_vs_integer.solve_both()
+    rounded_down = 3 * fractional_vs_integer.PROFIT["x"] + 1 * fractional_vs_integer.PROFIT["y"]
+    rounded_up_machine = (
+        3 * fractional_vs_integer.MACHINE["x"] + 2 * fractional_vs_integer.MACHINE["y"]
+    )
+    assert rounded_down < answers["ip"]["profit"]
+    assert rounded_up_machine > fractional_vs_integer.MACHINE_HOURS
+
+
+def test_the_whole_number_answer_is_whole_and_feasible():
+    problem, units = fractional_vs_integer.build(whole=True)
+    solve(problem)
+    for variable in units.values():
+        assert variable.value() == int(variable.value())
+    machine = sum(
+        fractional_vs_integer.MACHINE[name] * units[name].value() for name in units
+    )
+    assert machine <= fractional_vs_integer.MACHINE_HOURS
+
+
+# --- the realistic distribution problem -------------------------------------
+# 4 warehouses, 5 shops, 20 routes, total cost 5710 - checked below by duality
+# rather than by trusting the solver's claim.
+
+
+def test_the_distribution_plan_costs_5710():
+    problem, _ = regional_distribution.build()
+    assert solve(problem) == "Optimal"
+    assert pulp.value(problem.objective) == pytest.approx(5710)
+
+
+def test_the_distribution_plan_ships_everything_and_covers_every_shop():
+    problem, lanes = regional_distribution.build()
+    solve(problem)
+    for warehouse, stock in regional_distribution.STOCK.items():
+        shipped = sum(lanes[(warehouse, shop)].value() for shop in regional_distribution.DEMAND)
+        assert shipped == pytest.approx(stock)
+    for shop, demand in regional_distribution.DEMAND.items():
+        received = sum(
+            lanes[(warehouse, shop)].value() for warehouse in regional_distribution.STOCK
+        )
+        assert received == pytest.approx(demand)
+
+
+def test_the_distribution_plan_is_certified_optimal_by_duality():
+    problem, _ = regional_distribution.build()
+    solve(problem)
+    certified, primal, dual, violations = regional_distribution.certify(problem)
+    assert violations == []
+    assert primal == pytest.approx(dual)
+    assert certified is True
+
+
+def test_the_certificate_catches_a_route_cheaper_than_the_prices(monkeypatch):
+    """The check is not vacuous: a route below what the prices imply is caught."""
+    problem, _ = regional_distribution.build()
+    solve(problem)
+
+    prices = {name: constraint.pi for name, constraint in problem.constraints.items()}
+    implied = prices["stock_West"] + prices["demand_Shop1"]
+    doctored = {warehouse: dict(rows) for warehouse, rows in regional_distribution.COST.items()}
+    doctored["West"]["Shop 1"] = implied - 1
+    monkeypatch.setattr(regional_distribution, "COST", doctored)
+
+    certified, _, _, violations = regional_distribution.certify(problem)
+    assert violations != []
+    assert certified is False
