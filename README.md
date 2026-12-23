@@ -94,6 +94,12 @@ its docstring and the same model in code below it. Run one with
 | `transport` | two warehouses and three shops, different cost per route: which pairing is cheapest overall? | 1390, and the plan is not unique - two different pairings cost the same |
 | `scheduling` | four six-hour periods, four overlapping eight-hour shifts, different staff needed per period: what is the smallest team? | 14 people, which a one-line hand proof shows is the floor |
 | `integer_programming` | a knapsack, and opening depots with a fixed cost: what changes when the answer has to be whole? | knapsack 220 against 240 relaxed; depots 350 against 300 relaxed |
+| `infeasible` | a model that asks for 10 units of work from machines that can do 7 | status `Infeasible`, with leftover values that break the model |
+| `unbounded` | a model with no limit in the direction that improves the objective | status `Unbounded`, with values that are not a plan |
+
+`infeasible` and `unbounded` are the two ways a model has no answer, and they
+are worth reading for the output alone: both print a status and a set of numbers
+that look like a solution, and the modules explain why the numbers are not one.
 
 `integer_programming` is the one to read if you have ever seen a solver answer
 "2.67 machines". It puts the same model side by side with its LP relaxation and
