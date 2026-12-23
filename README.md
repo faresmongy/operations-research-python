@@ -97,6 +97,9 @@ its docstring and the same model in code below it. Run one with
 | `infeasible` | a model that asks for 10 units of work from machines that can do 7 | status `Infeasible`, with leftover values that break the model |
 | `unbounded` | a model with no limit in the direction that improves the objective | status `Unbounded`, with values that are not a plan |
 | `sensitivity` | the factory model plus a third product: which limit costs money, how much, and over what range? | machine hour worth 16.6667 up to 160 hours, then 0; product Z has a reduced cost of -60 |
+| `feasible_region` | the same factory model drawn: where can the plan be, and why is the answer a corner? | the shaded region, its four corners, and the optimum at (40, 20) |
+
+![The feasible region of the product-mix model, with the profit line touching the optimum at (40, 20)](docs/feasible_region.png)
 
 `sensitivity` is the one to read after the factory example. It prints the shadow
 price of each limit, the reduced cost of a product the plan does not make, and a
