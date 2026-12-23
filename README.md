@@ -175,6 +175,14 @@ Every module has a `main()`, so `python -m examples.transport` and
 `python examples/transport.py` both work. Installing PuLP and its solver is
 covered in [`docs/pulp.md`](docs/pulp.md).
 
+## Technical decisions
+
+- **PuLP with the CBC solver.** Free, installs with `pip`, and prints a solution a person can read back against the maths.
+- **Every example has an optimum worked out by hand in the test.** The solver is checked against arithmetic rather than against a previous run of itself.
+- **Models are written as named variables and constraints**, so the printed output can be matched line by line to the formulation in the docs.
+- **Infeasible and unbounded examples are included on purpose**, because those two statuses are what surprise people first.
+- **The plot is optional.** The test that draws the feasible region skips when matplotlib is absent, so the suite runs with only the runtime requirements installed.
+
 ## Tests
 
 ```bash
